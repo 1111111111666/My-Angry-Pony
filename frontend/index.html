@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7a4be0">
+  <title>My Angry Pony</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true"></div>
+
+  <main id="app">
+    <!-- 1. Главная -->
+    <section id="homeScreen" class="screen home-screen active" data-screen="home">
+      <div class="home-frame">
+        <div class="hero-sky" aria-hidden="true">
+          <div class="sun"></div>
+          <div class="rainbow"></div>
+          <div class="hero-cloud cloud-1"></div>
+          <div class="hero-cloud cloud-2"></div>
+          <div class="hero-cloud cloud-3"></div>
+          <div class="hero-cloud cloud-4"></div>
+          <div class="hero-hills back"></div>
+          <div class="hero-hills front"></div>
+          <div class="hero-castle">
+            <div class="castle-wall"></div>
+            <div class="castle-tower tower-1"><span class="roof"></span><span class="flag"></span></div>
+            <div class="castle-tower tower-2"><span class="roof"></span><span class="flag"></span></div>
+            <div class="castle-tower tower-3"><span class="roof"></span><span class="flag"></span></div>
+            <div class="castle-tower tower-4"><span class="roof"></span><span class="flag"></span></div>
+            <div class="castle-gate"></div>
+          </div>
+        </div>
+
+        <div class="home-brand" aria-label="My Angry Pony">
+          <span class="logo-my">MY ANGRY</span>
+          <span class="logo-row"><span class="logo-pony">PONY</span></span>
+        </div>
+
+        <div class="home-ribbon">Кавайная аркадная игра<br>My Angry Pony!</div>
+
+        <div class="home-actions">
+          <button id="playBtn" class="btn btn-pink btn-big" type="button">Играть</button>
+          <button id="authBtn" class="btn btn-purple" type="button">Войти / Регистрация</button>
+          <button id="leaderboardBtn" class="btn btn-orange" type="button">Таблица лидеров</button>
+        </div>
+
+        <div class="home-team" aria-hidden="true">
+          <img class="team-pony pony-twilight" src="assets/ponies/twilight.png" alt="">
+          <img class="team-pony pony-rainbow" src="assets/ponies/rainbow.png" alt="">
+          <img class="team-pony pony-applejack" src="assets/ponies/applejack.png" alt="">
+          <img class="team-pony pony-rarity" src="assets/ponies/rarity.png" alt="">
+          <img class="team-pony pony-fluttershy" src="assets/ponies/fluttershy.png" alt="">
+          <img class="team-pony pony-pinkie" src="assets/ponies/pinkie.png" alt="">
+        </div>
+
+        <button id="rulesBtn" class="help-btn" type="button" title="Правила" aria-label="Правила">?</button>
+      </div>
+    </section>
+
+    <!-- 2. Вход / Регистрация -->
+    <section id="authScreen" class="screen card-screen" data-screen="auth">
+      <button class="back-btn" type="button" data-nav="home" aria-label="На главную">←</button>
+      <div class="window-card auth-card">
+        <div class="tabs" role="tablist" aria-label="Вход или регистрация">
+          <button id="loginTab" class="tab active" type="button" role="tab" aria-selected="true" data-tab="login">Вход</button>
+          <button id="registerTab" class="tab" type="button" role="tab" aria-selected="false" data-tab="register">Регистрация</button>
+        </div>
+
+        <form id="loginForm" class="auth-form" novalidate>
+          <label class="field">
+            <span class="field-icon" aria-hidden="true">✉</span>
+            <input id="loginEmail" name="email" type="email" autocomplete="email" placeholder="Email" required>
+          </label>
+          <label class="field">
+            <span class="field-icon" aria-hidden="true">🔒</span>
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Пароль" required>
+          </label>
+          <p id="loginError" class="form-error" role="alert"></p>
+          <button class="btn btn-pink btn-block" type="submit">Продолжить</button>
+        </form>
+
+        <form id="registerForm" class="auth-form hidden" novalidate>
+          <label class="field">
+            <span class="field-icon" aria-hidden="true">✉</span>
+            <input id="registerEmail" name="email" type="email" autocomplete="email" placeholder="Email" required>
+          </label>
+          <label class="field">
+            <span class="field-icon" aria-hidden="true">👤</span>
+            <input id="registerLogin" name="login" type="text" autocomplete="username" placeholder="Логин" required>
+          </label>
+          <label class="field">
+            <span class="field-icon" aria-hidden="true">🔒</span>
+            <input id="registerPassword" name="password" type="password" autocomplete="new-password" placeholder="Пароль" required>
+          </label>
+          <p id="registerError" class="form-error" role="alert"></p>
+          <button class="btn btn-pink btn-block" type="submit">Продолжить</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. Профиль -->
+    <section id="profileScreen" class="screen card-screen" data-screen="profile">
+      <button class="back-btn" type="button" data-nav="home" aria-label="На главную">←</button>
+      <div class="window-card profile-card">
+        <div class="profile-top">
+          <div class="profile-avatar-ring"><img id="profileAvatar" src="assets/ponies/twilight.png" alt="Аватар"></div>
+          <div class="profile-titles">
+            <h1>Профиль</h1>
+            <p id="profileLoginLabel" class="profile-login">Player123</p>
+            <p id="profileEmailLabel" class="profile-mail">user@mail.com</p>
+          </div>
+        </div>
+
+        <form id="profileForm" class="profile-form" novalidate>
+          <div class="profile-fields">
+            <label class="field">
+              <span class="field-icon" aria-hidden="true">👤</span>
+              <input id="profileLogin" name="login" type="text" autocomplete="username" placeholder="Логин" required>
+            </label>
+            <label class="field">
+              <span class="field-icon" aria-hidden="true">✉</span>
+              <input id="profileEmail" name="email" type="email" autocomplete="email" placeholder="Email" required>
+            </label>
+          </div>
+
+          <div class="avatar-block">
+            <h3>Аватар</h3>
+            <div id="avatarPicker" class="avatar-picker" role="group" aria-label="Выбор аватара"></div>
+          </div>
+
+          <p id="profileError" class="form-error" role="alert"></p>
+          <div class="button-row">
+            <button class="btn btn-pink" type="submit">Сохранить</button>
+            <button id="logoutBtn" class="btn btn-purple" type="button">Выйти</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4. Таблица лидеров -->
+    <section id="leaderboardScreen" class="screen card-screen" data-screen="leaderboard">
+      <button class="back-btn" type="button" data-nav="home" aria-label="На главную">←</button>
+      <div class="window-card leaderboard-card">
+        <div class="leaderboard-title"><span class="crown" aria-hidden="true">♛</span> Таблица лидеров</div>
+        <div class="parchment">
+          <div id="leaderboardRows" class="leaderboard-rows"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Игра -->
+    <section id="gameScreen" class="screen game-screen" data-screen="game">
+      <div class="game-wrap">
+        <div id="gameFrame" class="game-frame">
+          <canvas id="gameCanvas" width="1280" height="720" aria-label="Игровое поле">Ваш браузер не поддерживает Canvas.</canvas>
+
+          <div class="hud">
+            <div class="hud-pills">
+              <span id="hudLevel" class="hud-pill">Уровень 1</span>
+              <span id="hudScore" class="hud-pill">Очки: 0</span>
+              <span id="hudShots" class="hud-pill">Выстрелы: 0</span>
+            </div>
+            <div class="hud-actions">
+              <button id="gameHelpBtn" class="help-btn game-help-btn" type="button" title="Правила" aria-label="Правила">?</button>
+              <button id="pauseBtn" class="pause-btn" type="button" title="Пауза" aria-label="Пауза">❚❚</button>
+            </div>
+          </div>
+
+          <div id="ponyStrip" class="pony-strip" role="group" aria-label="Выбор пони"></div>
+          <div id="aimHint" class="aim-hint">Потяни пони назад и отпусти</div>
+
+          <div id="pauseOverlay" class="pause-overlay" hidden>
+            <div class="pause-card">
+              <h2>Пауза</h2>
+              <button id="resumeBtn" class="btn btn-pink" type="button">Продолжить</button>
+              <button id="restartBtn" class="btn btn-purple" type="button">Заново</button>
+              <button id="gameHomeBtn" class="btn btn-orange" type="button">На главную</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Правила -->
+  <div id="rulesModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="modal-card rules-card">
+      <button class="modal-close" type="button" data-close="rulesModal" aria-label="Закрыть">×</button>
+      <h2 id="rulesTitle" class="modal-title">Правила</h2>
+      <div class="rules-grid">
+        <div class="rule-card">
+          <div class="rule-scene inside" aria-hidden="true">
+            <span class="rule-wall"></span>
+            <span class="rule-window"></span>
+            <span class="rule-boom">✹</span>
+          </div>
+          <h3>Попади в окно</h3>
+          <p>Взрыв внутри комнаты — враги в радиусе получают урон.</p>
+        </div>
+        <div class="rule-card">
+          <div class="rule-scene outside" aria-hidden="true">
+            <span class="rule-wall"></span>
+            <span class="rule-boom small">✹</span>
+          </div>
+          <h3>Попади в стену</h3>
+          <p>Взрыв снаружи — урона нет.</p>
+        </div>
+      </div>
+      <div id="rulesStats" class="rules-stats"></div>
+      <p class="rules-note">
+        Fluttershy не взрывается, а ждёт вторую пони рядом (40 px): радиус ×1.5 и очки ×2.
+        Pinkie летит по прямой и убивает всех врагов на линии. Уровень пройден, когда все враги мертвы.
+      </p>
+    </div>
+  </div>
+
+  <!-- Уровень пройден / попытка не удалась -->
+  <div id="levelModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="levelTitle">
+    <div class="modal-card level-card">
+      <div id="levelStars" class="stars" aria-hidden="true"></div>
+      <div id="levelTitle" class="level-banner">Уровень пройден!</div>
+      <div class="score-line"><span>Счёт:</span><strong id="levelScore">0</strong></div>
+      <div class="modal-actions">
+        <button id="levelPrimaryBtn" class="btn btn-purple" type="button">Следующий уровень</button>
+        <button id="levelHomeBtn" class="btn btn-orange" type="button">На главную</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Игра завершена -->
+  <div id="finishModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="finishTitle">
+    <div class="modal-card finish-card">
+      <div id="finishTitle" class="finish-banner">Игра завершена!</div>
+      <p class="finish-label">Итоговый счёт:</p>
+      <div id="finishScore" class="finish-score">0</div>
+      <button id="finishHomeBtn" class="btn btn-orange" type="button">На главную</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/ballistics.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
