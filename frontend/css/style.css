@@ -831,6 +831,7 @@ img { max-width: 100%; user-select: none; -webkit-user-drag: none; }
   backdrop-filter: blur(4px);
 }
 .pause-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -842,6 +843,7 @@ img { max-width: 100%; user-select: none; -webkit-user-drag: none; }
   box-shadow: 0 20px 40px rgba(20, 8, 45, .45);
   text-align: center;
 }
+.pause-card h2, .pause-card .btn { position: relative; z-index: 1; }
 .pause-card h2 {
   margin: 0 0 6px;
   color: var(--purple);
@@ -878,6 +880,32 @@ img { max-width: 100%; user-select: none; -webkit-user-drag: none; }
   box-shadow: 0 0 0 8px rgba(255, 255, 255, .35), 0 24px 50px rgba(25, 8, 55, .45);
   animation: pop .22s ease both;
 }
+.modal-decor {
+  position: absolute;
+  z-index: 0;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 12px 14px rgba(60, 30, 110, .32));
+}
+.pause-decor {
+  right: -60px;
+  top: -40px;
+  width: clamp(92px, 50%, 142px);
+  transform: rotate(8deg);
+}
+.guide-decor {
+ left: 50px;
+  top: -1px;
+  width: clamp(105px, 23%, 165px);
+  transform: rotate(7deg);
+}
+.win-decor {
+  top: -74px;
+  right: -44px;
+  width: clamp(115px, 32%, 185px);
+  transform: rotate(8deg);
+}
 @keyframes pop {
   from { opacity: 0; transform: scale(.88) translateY(10px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
@@ -910,6 +938,8 @@ img { max-width: 100%; user-select: none; -webkit-user-drag: none; }
   text-shadow: 0 3px 0 #fff;
 }
 .rules-card { width: min(94vw, 880px); }
+.rules-card .modal-title, .rules-card .rules-grid,
+.rules-card .rules-stats, .rules-card .rules-note { position: relative; z-index: 1; }
 .rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .rule-card {
   padding: 0;
@@ -1002,6 +1032,8 @@ img { max-width: 100%; user-select: none; -webkit-user-drag: none; }
   text-align: center;
 }
 .level-card .modal-card { overflow: visible; }
+.level-card .stars, .level-card .level-banner,
+.level-card .score-line, .level-card .modal-actions { position: relative; z-index: 1; }
 .stars {
   margin-bottom: 2px;
   color: #ffd84d;

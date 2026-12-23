@@ -503,7 +503,7 @@
         const scale = Math.max(W.width / levelImage.naturalWidth, W.height / levelImage.naturalHeight);
         const width = levelImage.naturalWidth * scale;
         const height = levelImage.naturalHeight * scale;
-        const offsetY = this.level && [1, 3].includes(this.level.id) ? 20 : 0;
+        const offsetY = this.level && [1, 3].includes(this.level.id) ? 25 : 0;
         ctx.drawImage(levelImage, (W.width - width) / 2, (W.height - height) / 2 + offsetY, width, height);
         return;
       }

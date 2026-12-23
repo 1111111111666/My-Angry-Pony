@@ -45,7 +45,7 @@ LEVELS = [
     {
         "id": 3,
         "name": "Цитадель Дискорда",
-        "maxShots": 5,
+        "maxShots": 6,
         "levelMul": 1.5,
         "pinkieShots": 1,
         "fluttershyShots": 1,
