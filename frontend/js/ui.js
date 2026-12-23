@@ -375,8 +375,7 @@
 
   function animateHomeLogo() {
     const logo = document.querySelector('.home-logo');
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!logo || reduceMotion) return;
+    if (!logo) return;
     const duration = 4200;
     const startedAt = performance.now();
     const frame = (now) => {
