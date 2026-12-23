@@ -107,13 +107,13 @@
   }
 
   /* Второй пони взорвался рядом с лежащей Fluttershy? */
-  function checkCombo(point, lying, pony) {
+  function checkCombo(point, lying, pony, radius = CFG.COMBO_DISTANCE) {
     if (!pony || pony.super || pony.comboOnly) return null;
     let best = null;
     let bestD = Infinity;
     for (const f of lying) {
       const d = dist(point, f);
-      if (d <= CFG.COMBO_DISTANCE && d < bestD) { best = f; bestD = d; }
+      if (d <= radius && d < bestD) { best = f; bestD = d; }
     }
     return best;
   }

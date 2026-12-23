@@ -45,6 +45,7 @@
       this.score = 0;
       this.shotsLeft = 0;
       this.pinkieShotsLeft = 0;
+      this.fluttershyShotsLeft = Infinity;
       this.allowed = [];
       this.hintUsed = false;
 
@@ -94,6 +95,7 @@
       this.maxShots = level.maxShots;
       this.shotsLeft = level.maxShots;
       this.pinkieShotsLeft = level.pinkieShots || 0;
+      this.fluttershyShotsLeft = Number.isFinite(level.fluttershyShots) ? level.fluttershyShots : Infinity;
       this.score = 0;
       this.ended = false;
       this.won = false;
@@ -150,6 +152,7 @@
       const p = PONIES[id];
       if (!p || !this.allowed.includes(id)) return false;
       if (p.super && this.pinkieShotsLeft <= 0) return false;
+      if (id === 'fluttershy' && this.fluttershyShotsLeft <= 0) return false;
       return true;
     }
     refreshSelected() {
@@ -189,10 +192,13 @@
       this.ui.strip.innerHTML = CFG.PONY_ORDER.map(id => {
         const p = PONIES[id];
         const allowed = this.allowed.includes(id);
-        const limit = p.super && this.pinkieShotsLeft <= 0;
+        const flutterLimited = id === 'fluttershy' && Number.isFinite(this.fluttershyShotsLeft);
+        const limit = (p.super && this.pinkieShotsLeft <= 0) || (flutterLimited && this.fluttershyShotsLeft <= 0);
         const disabled = busy || !allowed || limit;
         const selected = id === this.selectedId;
-        const badge = p.super && allowed ? `×${this.pinkieShotsLeft}` : '';
+        const badge = p.super && allowed
+          ? `×${this.pinkieShotsLeft}`
+          : (flutterLimited && allowed ? `×${this.fluttershyShotsLeft}` : '');
         const title = !allowed ? `${p.name} — не на этом уровне` :
           (limit ? `${p.name} — выстрелы закончились` : `${p.name}: ${p.role}`);
         return `<button type="button" class="pony-pick ${selected ? 'selected' : ''} ${disabled ? 'is-disabled' : ''}"
@@ -305,6 +311,9 @@
       this.shotsLeft--;
       this.hintUsed = true;
       if (pony.super) this.pinkieShotsLeft = Math.max(0, this.pinkieShotsLeft - 1);
+      if (pony.id === 'fluttershy' && Number.isFinite(this.fluttershyShotsLeft)) {
+        this.fluttershyShotsLeft = Math.max(0, this.fluttershyShotsLeft - 1);
+      }
       this.updateHud();
       this.renderPonyStrip();
       this.updateHint();
@@ -348,9 +357,11 @@
       let scoreDelta = 0;
 
       if (pony.comboOnly && collision.type === 'inside') {
-        this.lying.push({ x: collision.x, y: collision.y, ponyId: 'fluttershy' });
-        this.addFx({ type: 'sparkle', x: collision.x, y: collision.y, radius: 26, life: 0.55 });
-        this.addText(collision.x, collision.y - 44, 'Ждёт пару…', '#fff2a8', 22);
+        const room = this.level.rooms.find(r => r.id === collision.roomId);
+        const lieX = room ? clamp(collision.x, room.x + 41, room.x + room.w - 41) : collision.x;
+        const lieY = room ? room.y + room.h - 41 : collision.y;
+        this.lying.push({ x: lieX, y: lieY, ponyId: 'fluttershy' });
+        this.addText(lieX, lieY - 44, 'Ждёт пару…', '#fff2a8', 22);
       } else if (pony.super) {
         const victims = B.pinkieKills(this.enemies, SLING, flight.angle, flight.points);
         for (const e of victims) {
@@ -363,9 +374,10 @@
         if (killed > 0) this.addText(last.x - 80, last.y + 50, `СУПЕР! +${scoreDelta}`, '#ff6fb5', 30);
         else this.addText(last.x - 60, last.y + 50, 'СУПЕР!', '#ff6fb5', 30);
       } else if (collision.type === 'inside') {
-        const comboPony = B.checkCombo(collision, this.lying, pony);
+        const hitRadius = pony.radius + CFG.ENEMY_HIT_PADDING;
+        const comboPony = B.checkCombo(collision, this.lying, pony, hitRadius);
         combo = !!comboPony;
-        const radius = (pony.radius + CFG.ENEMY_HIT_PADDING) * (combo ? 1.5 : 1);
+        const radius = hitRadius * (combo ? 1.5 : 1);
         const victims = B.enemiesInRadius(this.enemies, collision, radius);
         for (const e of victims) {
           e.alive = false;
@@ -491,7 +503,8 @@
         const scale = Math.max(W.width / levelImage.naturalWidth, W.height / levelImage.naturalHeight);
         const width = levelImage.naturalWidth * scale;
         const height = levelImage.naturalHeight * scale;
-        ctx.drawImage(levelImage, (W.width - width) / 2, (W.height - height) / 2, width, height);
+        const offsetY = this.level && [1, 3].includes(this.level.id) ? 20 : 0;
+        ctx.drawImage(levelImage, (W.width - width) / 2, (W.height - height) / 2 + offsetY, width, height);
         return;
       }
 
@@ -696,12 +709,6 @@
     }
 
     drawLyingFluttershy(ctx, f) {
-      ctx.save();
-      const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 240);
-      ctx.strokeStyle = `rgba(255, 224, 89, ${0.35 + pulse * 0.35})`;
-      ctx.lineWidth = 3; ctx.setLineDash([7, 7]);
-      ctx.beginPath(); ctx.arc(f.x, f.y, 40, 0, TAU); ctx.stroke();
-      ctx.restore();
       this.drawPony(ctx, 'fluttershy', f.x, f.y, 82, 0.95);
     }
 

@@ -50,7 +50,13 @@ def trace(points, level):
                 inside_index = i
                 continue
             last = points[max(inside_index, 0)]
-            return {"type": "inside", "x": last["x"], "y": last["y"], "pointIndex": max(inside_index, 0)}
+            return {
+                "type": "inside",
+                "x": last["x"],
+                "y": last["y"],
+                "roomId": inside_room["id"],
+                "pointIndex": max(inside_index, 0),
+            }
         room = next((r for r in level["rooms"] if r.get("window") and inside(point, r["window"])), None)
         if room:
             inside_room = room
@@ -74,6 +80,7 @@ def new_state(level):
         "killedIds": [],
         "lying": [],
         "pinkieShotsLeft": level.get("pinkieShots", 0),
+        "fluttershyShotsLeft": level.get("fluttershyShots"),
     }
 
 
@@ -93,6 +100,10 @@ def apply_shot(state, level, pony_id, angle, power):
         if state.get("pinkieShotsLeft", 0) <= 0:
             raise ValueError("Супер-выстрелы закончились")
         state["pinkieShotsLeft"] -= 1
+    if pony_id == "fluttershy" and level.get("fluttershyShots") is not None:
+        if state.get("fluttershyShotsLeft", 0) <= 0:
+            raise ValueError("Выстрелы Fluttershy закончились")
+        state["fluttershyShotsLeft"] -= 1
 
     points = make_points(pony, angle, power)
     collision = {"type": "line", "x": points[-1]["x"], "y": points[-1]["y"], "pointIndex": len(points) - 1}
@@ -105,7 +116,13 @@ def apply_shot(state, level, pony_id, angle, power):
 
     if pony.get("comboOnly"):
         if collision["type"] == "inside":
-            state.setdefault("lying", []).append({"x": collision["x"], "y": collision["y"]})
+            room = next((item for item in level["rooms"] if item["id"] == collision.get("roomId")), None)
+            lie_x = collision["x"]
+            lie_y = collision["y"]
+            if room:
+                lie_x = max(room["x"] + 41, min(room["x"] + room["w"] - 41, lie_x))
+                lie_y = room["y"] + room["h"] - 41
+            state.setdefault("lying", []).append({"x": lie_x, "y": lie_y})
     elif pony.get("super"):
         a = math.radians(angle)
         dx, dy = math.cos(a), -math.sin(a)
@@ -117,11 +134,12 @@ def apply_shot(state, level, pony_id, angle, power):
                 victims.append(enemy)
     elif collision["type"] == "inside":
         lying = state.get("lying", [])
-        match = next((item for item in lying if dist(item, collision) <= COMBO_DISTANCE), None)
+        hit_radius = pony["radius"] + ENEMY_HIT_PADDING
+        match = next((item for item in lying if dist(item, collision) <= hit_radius), None)
         combo = match is not None
         if combo:
             lying.remove(match)
-        radius = (pony["radius"] + ENEMY_HIT_PADDING) * (1.5 if combo else 1)
+        radius = hit_radius * (1.5 if combo else 1)
         victims = [enemy for enemy in alive if dist(enemy, collision) <= radius]
 
     for enemy in victims:
