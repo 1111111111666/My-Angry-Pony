@@ -373,9 +373,25 @@
     });
   }
 
+  function animateHomeLogo() {
+    const logo = document.querySelector('.home-logo');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!logo || reduceMotion) return;
+    const duration = 4200;
+    const startedAt = performance.now();
+    const frame = (now) => {
+      const phase = ((now - startedAt) % duration) / duration;
+      const wave = (1 - Math.cos(phase * Math.PI * 2)) / 2;
+      logo.style.transform = `scale(${1 + wave * 0.04})`;
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
   async function init() {
     renderRulesStats();
     bindEvents();
+    animateHomeLogo();
     game = new window.Game($('gameCanvas'), {
       onWin,
       onLose,
