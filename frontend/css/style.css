@@ -700,6 +700,8 @@ img { max-width: 100%; user-select: none; -webkit-user-drag: none; }
 }
 .hud-pills { display: flex; flex-wrap: wrap; gap: clamp(5px, .8vw, 10px); }
 .hud-pill {
+  align-items: center; 
+  justify-content: center; 
   padding: 6px clamp(10px, 1.3vw, 18px);
   border: 2px solid rgba(255, 255, 255, .88);
   border-radius: 999px;
