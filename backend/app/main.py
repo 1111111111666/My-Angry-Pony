@@ -33,7 +33,15 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="My Angry Pony API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(
+    title="My Angry Pony API",
+    description="REST API браузерной игры My Angry Pony: аккаунты, сессии, уровни, выстрелы, прогресс и рейтинг.",
+    version="1.0.0",
+    docs_url="/docs",
+    redoc_url="/redoc",
+    openapi_url="/openapi.json",
+    lifespan=lifespan,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
