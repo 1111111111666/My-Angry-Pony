@@ -50,7 +50,6 @@
       this.hintUsed = false;
 
       this.boundTick = this.tick.bind(this);
-      this.loadImages();
 
       this.canvas.addEventListener('pointerdown', (e) => this.onPointerDown(e));
       this.canvas.addEventListener('pointermove', (e) => this.onPointerMove(e));
@@ -64,27 +63,24 @@
       }
     }
 
-    loadImages() {
-      for (const id of CFG.PONY_ORDER) {
-        const img = new Image();
-        img.src = PONIES[id].sprite;
-        this.images[id] = img;
-      }
-      for (const id of ENEMY_TYPES) {
-        const img = new Image();
-        img.src = `assets/enemies/${id}.png`;
-        this.images[id] = img;
-      }
-      for (const id of ['bam1', 'bam2']) {
-        const img = new Image();
-        img.src = `assets/effects/${id}.png`;
-        this.images[id] = img;
-      }
-      for (const id of ['level1', 'level2', 'level3']) {
-        const img = new Image();
-        img.src = `assets/levels/${id}.png`;
-        this.images[id] = img;
-      }
+    loadImage(id, src) {
+      if (this.images[id]) return Promise.resolve(this.images[id]);
+      const img = new Image();
+      img.decoding = 'async';
+      this.images[id] = img;
+      const ready = new Promise((resolve) => {
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(img);
+      });
+      img.src = src;
+      return ready;
+    }
+
+    prepareLevel(level) {
+      for (const id of level.allowedPonies) this.loadImage(id, PONIES[id].sprite);
+      for (const id of ENEMY_TYPES) this.loadImage(id, `assets/enemies/${id}.png`);
+      for (const id of ['bam1', 'bam2']) this.loadImage(id, `assets/effects/${id}.png`);
+      return this.loadImage(`level${level.id}`, `assets/levels/level${level.id}.png`);
     }
 
     /* ---------- состояние ---------- */
@@ -498,6 +494,8 @@
     }
 
     drawBackdrop(ctx) {
+      ctx.fillStyle = '#9edcff';
+      ctx.fillRect(0, 0, W.width, W.height);
       const levelImage = this.level ? this.images[`level${this.level.id}`] : null;
       if (levelImage && levelImage.complete && levelImage.naturalWidth) {
         const scale = Math.max(W.width / levelImage.naturalWidth, W.height / levelImage.naturalHeight);
@@ -505,143 +503,7 @@
         const height = levelImage.naturalHeight * scale;
         const offsetY = this.level && [1, 3].includes(this.level.id) ? 25 : 0;
         ctx.drawImage(levelImage, (W.width - width) / 2, (W.height - height) / 2 + offsetY, width, height);
-        return;
       }
-
-      const sky = ctx.createLinearGradient(0, 0, 0, W.groundY);
-      sky.addColorStop(0, '#76c9ff');
-      sky.addColorStop(0.55, '#bfe4ff');
-      sky.addColorStop(1, '#f6d9ff');
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, W.width, W.groundY);
-
-      // солнце
-      const sun = ctx.createRadialGradient(1110, 120, 10, 1110, 120, 105);
-      sun.addColorStop(0, 'rgba(255,247,180,1)');
-      sun.addColorStop(0.45, 'rgba(255,238,154,.9)');
-      sun.addColorStop(1, 'rgba(255,238,154,0)');
-      ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(1110, 120, 110, 0, TAU); ctx.fill();
-
-      // радуга
-      const colors = ['#ff8fb1', '#ffc46c', '#fff07a', '#9be38d', '#83ceff', '#c39bff'];
-      ctx.save(); ctx.lineWidth = 13; ctx.globalAlpha = 0.55;
-      colors.forEach((c, i) => {
-        ctx.strokeStyle = c;
-        ctx.beginPath();
-        ctx.arc(480, 610, 470 - i * 14, Math.PI * 1.04, Math.PI * 1.5);
-        ctx.stroke();
-      });
-      ctx.restore();
-
-      this.drawCloud(ctx, 180, 160, 1.15, 0.8);
-      this.drawCloud(ctx, 760, 100, 0.85, 0.7);
-      this.drawCloud(ctx, 1040, 235, 0.7, 0.55);
-      this.drawCloud(ctx, 350, 310, 0.6, 0.5);
-
-      // дальние холмы
-      ctx.fillStyle = '#b6e6b0';
-      ctx.beginPath();
-      ctx.moveTo(0, 600);
-      ctx.bezierCurveTo(180, 510, 330, 550, 470, 585);
-      ctx.bezierCurveTo(620, 620, 790, 520, 970, 555);
-      ctx.bezierCurveTo(1090, 575, 1190, 520, 1280, 535);
-      ctx.lineTo(1280, 720); ctx.lineTo(0, 720); ctx.closePath(); ctx.fill();
-
-      // земля
-      const ground = ctx.createLinearGradient(0, W.groundY - 20, 0, W.height);
-      ground.addColorStop(0, '#b8ed8a');
-      ground.addColorStop(1, '#76c95a');
-      ctx.fillStyle = ground;
-      ctx.beginPath();
-      ctx.moveTo(0, W.groundY - 12);
-      ctx.quadraticCurveTo(220, W.groundY - 28, 480, W.groundY - 8);
-      ctx.quadraticCurveTo(820, W.groundY + 8, 1280, W.groundY - 16);
-      ctx.lineTo(1280, 720); ctx.lineTo(0, 720); ctx.closePath(); ctx.fill();
-
-      // цветочки и травинки
-      for (let i = 0; i < 26; i++) {
-        const x = 30 + i * 49 + (i % 3) * 13;
-        const y = W.groundY + 18 + (i % 4) * 13;
-        ctx.strokeStyle = 'rgba(57,128,55,.45)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.lineTo(x - 4, y - 4); ctx.moveTo(x, y + 10); ctx.lineTo(x + 5, y - 2); ctx.stroke();
-        if (i % 4 === 0) {
-          ctx.fillStyle = i % 8 === 0 ? '#ff93c6' : '#fff4a6';
-          ctx.beginPath(); ctx.arc(x - 4, y - 5, 3.5, 0, TAU); ctx.fill();
-        }
-      }
-    }
-
-    drawCloud(ctx, x, y, s, alpha) {
-      ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(x, y, 38 * s, 0, TAU);
-      ctx.arc(x + 42 * s, y - 18 * s, 48 * s, 0, TAU);
-      ctx.arc(x + 92 * s, y, 36 * s, 0, TAU);
-      ctx.arc(x + 48 * s, y + 16 * s, 44 * s, 0, TAU);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    drawCastleBack(ctx) {
-      const rooms = this.level.rooms;
-      if (!rooms.length) return;
-      const minX = Math.min(...rooms.map(r => r.x));
-      const maxX = Math.max(...rooms.map(r => r.x + r.w));
-      const minY = Math.min(...rooms.map(r => r.y));
-      const baseY = W.groundY - 4;
-      const left = minX - 95, right = maxX + 95;
-      const wallTop = minY - 26;
-      const purple = '#62409a', pale = '#f1e4ff', mid = '#d6c2f7';
-
-      // задняя стена замка
-      this.roundRect(ctx, left, wallTop, right - left, baseY - wallTop, 22);
-      ctx.fillStyle = pale; ctx.fill();
-      ctx.lineWidth = 6; ctx.strokeStyle = purple; ctx.stroke();
-
-      // панели стены
-      ctx.save(); ctx.globalAlpha = 0.7; ctx.strokeStyle = mid; ctx.lineWidth = 2;
-      for (let y = wallTop + 40; y < baseY; y += 32) {
-        ctx.beginPath(); ctx.moveTo(left + 12, y); ctx.lineTo(right - 12, y); ctx.stroke();
-      }
-      for (let x = left + 30; x < right; x += 46) {
-        ctx.beginPath(); ctx.moveTo(x, wallTop + 10); ctx.lineTo(x, baseY - 10); ctx.stroke();
-      }
-      ctx.restore();
-
-      // башни
-      const towers = [left - 6, minX - 36, (minX + maxX) / 2, maxX + 36, right - 62];
-      towers.forEach((tx, i) => {
-        const tw = i === 2 ? 82 : 68;
-        const top = wallTop - (i === 2 ? 95 : 60 + (i % 2) * 26);
-        this.roundRect(ctx, tx, top, tw, baseY - top, 16);
-        ctx.fillStyle = '#f6ecff'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = purple; ctx.stroke();
-        // крыша
-        ctx.beginPath();
-        ctx.moveTo(tx - 12, top + 4);
-        ctx.lineTo(tx + tw / 2, top - 62);
-        ctx.lineTo(tx + tw + 12, top + 4);
-        ctx.closePath();
-        ctx.fillStyle = i % 2 === 0 ? '#ff8fc7' : '#a78bfa'; ctx.fill();
-        ctx.lineWidth = 4; ctx.strokeStyle = purple; ctx.stroke();
-        // флажок
-        ctx.strokeStyle = purple; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(tx + tw / 2, top - 62); ctx.lineTo(tx + tw / 2, top - 92); ctx.stroke();
-        ctx.fillStyle = '#ffd84d';
-        ctx.beginPath(); ctx.moveTo(tx + tw / 2, top - 92); ctx.lineTo(tx + tw / 2 + 28, top - 82); ctx.lineTo(tx + tw / 2, top - 72); ctx.closePath(); ctx.fill();
-        // окно
-        ctx.fillStyle = '#7c5ab5'; ctx.beginPath(); ctx.roundRect(tx + tw / 2 - 8, top + 28, 16, 24, 7); ctx.fill();
-        ctx.fillStyle = '#fff0a8'; ctx.beginPath(); ctx.roundRect(tx + tw / 2 - 4, top + 32, 8, 16, 4); ctx.fill();
-      });
-
-      // ворота
-      const gx = (minX + maxX) / 2;
-      ctx.beginPath(); ctx.roundRect(gx - 42, baseY - 122, 84, 122, [42, 42, 0, 0]);
-      ctx.fillStyle = '#7a4c46'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = purple; ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,205,160,.45)'; ctx.lineWidth = 3;
-      for (let i = 1; i < 4; i++) {
-        ctx.beginPath(); ctx.moveTo(gx - 42 + i * 21, baseY - 110); ctx.lineTo(gx - 42 + i * 21, baseY - 10); ctx.stroke();
-      }
-      ctx.beginPath(); ctx.arc(gx, baseY - 108, 12, Math.PI, 0); ctx.fillStyle = '#fff1a8'; ctx.fill();
     }
 
     drawRoom(ctx, room) {

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261223-6">
+  <link rel="stylesheet" href="css/style.css?v=20261223-7">
 </head>
 <body>
   <div class="page-bg" aria-hidden="true"></div>
@@ -18,10 +18,10 @@
     <section id="homeScreen" class="screen home-screen active" data-screen="home">
       <div class="home-frame">
         <div class="hero-sky" aria-hidden="true">
-          <img class="hero-background" src="assets/ui/back.png" alt="">
+          <img class="hero-background" src="assets/ui/back.png" alt="" fetchpriority="high" decoding="async">
         </div>
 
-        <img class="home-logo" src="assets/ui/logo.png" alt="My Angry Pony">
+        <img class="home-logo" src="assets/ui/logo.png" alt="My Angry Pony" fetchpriority="high" decoding="async">
 
         <div class="home-actions">
           <button id="playBtn" class="btn btn-pink btn-big" type="button">Играть</button>
@@ -30,12 +30,12 @@
         </div>
 
         <div class="home-team" aria-hidden="true">
-          <img class="team-pony pony-twilight" src="assets/ponies/twilight.png" alt="">
-          <img class="team-pony pony-rainbow" src="assets/ponies/rainbow.png" alt="">
-          <img class="team-pony pony-applejack" src="assets/ponies/applejack.png" alt="">
-          <img class="team-pony pony-rarity" src="assets/ponies/rarity.png" alt="">
-          <img class="team-pony pony-fluttershy" src="assets/ponies/fluttershy.png" alt="">
-          <img class="team-pony pony-pinkie" src="assets/ponies/pinkie.png" alt="">
+          <img class="team-pony pony-twilight" src="assets/ponies/twilight.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
+          <img class="team-pony pony-rainbow" src="assets/ponies/rainbow.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
+          <img class="team-pony pony-applejack" src="assets/ponies/applejack.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
+          <img class="team-pony pony-rarity" src="assets/ponies/rarity.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
+          <img class="team-pony pony-fluttershy" src="assets/ponies/fluttershy.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
+          <img class="team-pony pony-pinkie" src="assets/ponies/pinkie.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
         </div>
 
         <button id="rulesBtn" class="help-btn" type="button" title="Правила" aria-label="Правила">?</button>
@@ -197,7 +197,7 @@
   <!-- Уровень пройден / попытка не удалась -->
   <div id="levelModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="levelTitle">
     <div class="modal-card level-card">
-      <img class="modal-decor win-decor" src="assets/ui/win_rainbow.png" alt="">
+      <img id="levelDecor" class="modal-decor win-decor" src="assets/ui/win_rainbow.png" alt="">
       <div id="levelStars" class="stars" aria-hidden="true"></div>
       <div id="levelTitle" class="level-banner">Уровень пройден!</div>
       <div class="score-line"><span>Счёт:</span><strong id="levelScore">0</strong></div>
@@ -211,6 +211,7 @@
   <!-- Игра завершена -->
   <div id="finishModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="finishTitle">
     <div class="modal-card finish-card">
+      <img class="modal-decor win-decor" src="assets/ui/win_rainbow.png" alt="">
       <div id="finishTitle" class="finish-banner">Игра завершена!</div>
       <p class="finish-label">Итоговый счёт:</p>
       <div id="finishScore" class="finish-score">0</div>
@@ -220,10 +221,10 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/config.js?v=20261223-6"></script>
-  <script src="js/ballistics.js?v=20261223-6"></script>
-  <script src="js/api.js?v=20261223-6"></script>
-  <script src="js/game.js?v=20261223-6"></script>
-  <script src="js/ui.js?v=20261223-6"></script>
+  <script src="js/config.js?v=20261223-7"></script>
+  <script src="js/ballistics.js?v=20261223-7"></script>
+  <script src="js/api.js?v=20261223-7"></script>
+  <script src="js/game.js?v=20261223-7"></script>
+  <script src="js/ui.js?v=20261223-7"></script>
 </body>
 </html>

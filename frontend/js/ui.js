@@ -213,6 +213,7 @@
       const level = await API.getLevel(levelId);
       if (!level) { toast('Уровень не найден'); return; }
       await API.startGame(level.id);
+      await game.prepareLevel(level);
       closeAllModals();
       closePause();
       state.currentLevelId = level.id;
@@ -249,6 +250,7 @@
 
   async function onWin(result) {
     await game.pendingShot;
+    $('levelDecor').src = 'assets/ui/win_rainbow.png';
     const levels = await API.getLevels();
     if (result.levelId === levels[levels.length - 1].id) {
       const total = await API.getProgressTotal();
@@ -269,6 +271,7 @@
   }
 
   function onLose(result) {
+    $('levelDecor').src = 'assets/ui/game_over_flatter.png';
     state.modalAction = 'retry';
     state.nextLevelId = null;
     $('levelStars').classList.add('hidden');
