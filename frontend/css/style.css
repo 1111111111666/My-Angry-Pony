@@ -164,9 +164,9 @@ img { max-width: 100%; user-select: none; -webkit-user-drag: none; }
 .home-logo {
   position: absolute;
   z-index: 6;
-  top: -8%;
-  left: -.5%;
-  width: 42%;
+  top: 1%;
+  left: 1.5%;
+  width: 35%;
   height: auto;
   pointer-events: none;
   will-change: transform;
@@ -403,9 +403,9 @@ img { max-width: 100%; user-select: none; -webkit-user-drag: none; }
 .pony-twilight { width: 42%; left: 16%; top: 17%; z-index: 4; }
 .pony-rainbow { width: 35%; left: -1%; top: 0; transform: rotate(-9deg); z-index: 5; }
 .pony-applejack { width: 35%; left: 56%; top: 0; transform: rotate(8deg); z-index: 5; }
-.pony-rarity { width: 37%; left: 35%; top: 30%; z-index: 3; transform: rotate(-3deg); }
+.pony-rarity { width: 37%; left: 35%; top: 40%; z-index: 3; transform: rotate(-3deg); }
 .pony-fluttershy { width: 34%; left: 64%; top: 34%; z-index: 4; transform: rotate(7deg); }
-.pony-pinkie { width: 40%; left: 2%; top: 40%; z-index: 5; transform: rotate(-5deg); }
+.pony-pinkie { width: 40%; left: 0%; top:50%; z-index: 5; transform: rotate(-25deg); }
 
 /* ---------------- карточки ---------------- */
 .card-screen { padding: 80px 24px 34px; }

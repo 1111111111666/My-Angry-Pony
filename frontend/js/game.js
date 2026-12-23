@@ -79,6 +79,11 @@
         img.src = `assets/effects/${id}.png`;
         this.images[id] = img;
       }
+      for (const id of ['level1', 'level2', 'level3']) {
+        const img = new Image();
+        img.src = `assets/levels/${id}.png`;
+        this.images[id] = img;
+      }
     }
 
     /* ---------- состояние ---------- */
@@ -482,6 +487,15 @@
     }
 
     drawBackdrop(ctx) {
+      const levelImage = this.level ? this.images[`level${this.level.id}`] : null;
+      if (levelImage && levelImage.complete && levelImage.naturalWidth) {
+        const scale = Math.max(W.width / levelImage.naturalWidth, W.height / levelImage.naturalHeight);
+        const width = levelImage.naturalWidth * scale;
+        const height = levelImage.naturalHeight * scale;
+        ctx.drawImage(levelImage, (W.width - width) / 2, (W.height - height) / 2, width, height);
+        return;
+      }
+
       const sky = ctx.createLinearGradient(0, 0, 0, W.groundY);
       sky.addColorStop(0, '#76c9ff');
       sky.addColorStop(0.55, '#bfe4ff');
