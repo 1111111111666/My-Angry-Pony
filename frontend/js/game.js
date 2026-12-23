@@ -377,7 +377,7 @@
         else if (killed > 0) this.addText(collision.x, collision.y - 55, `+${scoreDelta}`, '#ffe14d', 30);
         else this.addText(collision.x, collision.y - 55, 'Мимо', '#ffffff', 24);
       } else {
-        this.addText(collision.x, collision.y - 45, collision.type === 'ground' ? 'Земля' : 'Стена', '#ffffff', 22);
+        this.addText(collision.x, collision.y - 45, 'Мимо', '#ffffff', 22);
       }
 
       if (scoreDelta) {

@@ -158,22 +158,24 @@ img { max-width: 100%; user-select: none; -webkit-user-drag: none; }
     0 25px 50px rgba(60, 28, 115, .35);
 }
 
-.hero-sky { position: absolute; inset: 0; overflow: hidden; }
-.hero-sky::before {
-  content: '';
+.hero-sky { position: absolute; inset: 0; overflow: hidden; background: #9edcff; }
+.hero-sky::before, .hero-sky::after { display: none; }
+.hero-background { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+.home-logo {
   position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 30% 10%, rgba(255, 255, 255, .65), transparent 30%);
+  z-index: 6;
+  top: -4%;
+  left: -.5%;
+  width: 42%;
+  height: auto;
+  pointer-events: none;
+  transform-origin: 45% 38%;
+  filter: drop-shadow(0 10px 18px rgba(75, 35, 115, .24));
+  animation: logo-pulse 3.2s ease-in-out infinite;
 }
-.hero-sky::after {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 17%;
-  background: linear-gradient(180deg, #8bd472 0%, #70bd59 100%);
+@keyframes logo-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
 }
 .sun {
   position: absolute;
@@ -357,13 +359,13 @@ img { max-width: 100%; user-select: none; -webkit-user-drag: none; }
 .home-actions {
   position: absolute;
   z-index: 7;
-  top: 36%;
-  left: 8%;
+  top: 64%;
+  left: 5%;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: clamp(8px, 1.2vw, 16px);
-  width: 31%;
+  width: 29%;
 }
 .home-actions .btn { width: 100%; }
 
@@ -700,6 +702,7 @@ img { max-width: 100%; user-select: none; -webkit-user-drag: none; }
 }
 .hud-pills { display: flex; flex-wrap: wrap; gap: clamp(5px, .8vw, 10px); }
 .hud-pill {
+  display: inline-flex;
   align-items: center; 
   justify-content: center; 
   padding: 6px clamp(10px, 1.3vw, 18px);
@@ -711,7 +714,8 @@ img { max-width: 100%; user-select: none; -webkit-user-drag: none; }
   font-family: var(--head);
   font-size: clamp(11px, 1.35vw, 19px);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1;
+  text-align: center;
   white-space: nowrap;
   backdrop-filter: blur(4px);
 }
@@ -913,21 +917,23 @@ img { max-width: 100%; user-select: none; -webkit-user-drag: none; }
 .rules-card { width: min(94vw, 880px); }
 .rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .rule-card {
-  padding: 12px;
+  padding: 0;
+  overflow: hidden;
   border: 3px solid #e5d1ff;
   border-radius: 24px;
   background: #fff;
   text-align: center;
 }
-.rule-card h3 { margin: 9px 0 4px; color: var(--purple); font-family: var(--head); font-size: 21px; line-height: 1; }
-.rule-card p { margin: 0; color: var(--ink-soft); font-size: 13.5px; line-height: 1.3; }
+.rule-card h3 { margin: 12px 12px 4px; color: var(--purple); font-family: var(--head); font-size: 21px; line-height: 1; }
+.rule-card p { margin: 0 14px 14px; color: var(--ink-soft); font-size: 13.5px; line-height: 1.3; }
 .rule-scene {
   position: relative;
-  height: 112px;
+  width: 100%;
+  aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #bfe7ff, #eff9ff);
+  background: #fff;
 }
+.rule-scene img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .rule-wall {
   position: absolute;
   bottom: 0;
@@ -1102,7 +1108,7 @@ img { max-width: 100%; user-select: none; -webkit-user-drag: none; }
 
 /* ---------------- адаптив ---------------- */
 @media (max-width: 900px) {
-  .home-actions { width: 35%; left: 5%; top: 35%; }
+  .home-actions { width: 31%; left: 5%; top: 61%; }
   .home-brand { left: 5%; }
   .home-ribbon { right: 3%; width: 36%; }
   .home-team { width: 50%; height: 84%; }
@@ -1145,7 +1151,7 @@ img { max-width: 100%; user-select: none; -webkit-user-drag: none; }
   .modal-title { margin-bottom: 8px; font-size: 30px; }
   .rules-grid { gap: 9px; }
   .rule-scene { height: 68px; }
-  .rule-card { padding: 8px; border-radius: 18px; }
+  .rule-card { padding: 0; border-radius: 18px; }
   .rule-card h3 { font-size: 16px; margin-top: 5px; }
   .rule-card p { font-size: 11px; }
   .rules-stats { margin-top: 9px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }

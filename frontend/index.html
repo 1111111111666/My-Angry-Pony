@@ -18,44 +18,15 @@
     <section id="homeScreen" class="screen home-screen active" data-screen="home">
       <div class="home-frame">
         <div class="hero-sky" aria-hidden="true">
-          <div class="sun"></div>
-          <div class="rainbow"></div>
-          <div class="hero-cloud cloud-1"></div>
-          <div class="hero-cloud cloud-2"></div>
-          <div class="hero-cloud cloud-3"></div>
-          <div class="hero-cloud cloud-4"></div>
-          <div class="hero-hills back"></div>
-          <div class="hero-hills front"></div>
-          <div class="hero-castle">
-            <div class="castle-wall"></div>
-            <div class="castle-tower tower-1"><span class="roof"></span><span class="flag"></span></div>
-            <div class="castle-tower tower-2"><span class="roof"></span><span class="flag"></span></div>
-            <div class="castle-tower tower-3"><span class="roof"></span><span class="flag"></span></div>
-            <div class="castle-tower tower-4"><span class="roof"></span><span class="flag"></span></div>
-            <div class="castle-gate"></div>
-          </div>
+          <img class="hero-background" src="assets/ui/logo_back.png" alt="">
         </div>
 
-        <div class="home-brand" aria-label="My Angry Pony">
-          <span class="logo-my">MY ANGRY</span>
-          <span class="logo-row"><span class="logo-pony">PONY</span></span>
-        </div>
-
-        <div class="home-ribbon">Кавайная аркадная игра<br>My Angry Pony!</div>
+        <img class="home-logo" src="assets/ui/logo.png" alt="My Angry Pony">
 
         <div class="home-actions">
           <button id="playBtn" class="btn btn-pink btn-big" type="button">Играть</button>
           <button id="authBtn" class="btn btn-purple" type="button">Войти / Регистрация</button>
           <button id="leaderboardBtn" class="btn btn-orange" type="button">Таблица лидеров</button>
-        </div>
-
-        <div class="home-team" aria-hidden="true">
-          <img class="team-pony pony-twilight" src="assets/ponies/twilight.png" alt="">
-          <img class="team-pony pony-rainbow" src="assets/ponies/rainbow.png" alt="">
-          <img class="team-pony pony-applejack" src="assets/ponies/applejack.png" alt="">
-          <img class="team-pony pony-rarity" src="assets/ponies/rarity.png" alt="">
-          <img class="team-pony pony-fluttershy" src="assets/ponies/fluttershy.png" alt="">
-          <img class="team-pony pony-pinkie" src="assets/ponies/pinkie.png" alt="">
         </div>
 
         <button id="rulesBtn" class="help-btn" type="button" title="Правила" aria-label="Правила">?</button>
@@ -194,19 +165,12 @@
       <h2 id="rulesTitle" class="modal-title">Правила</h2>
       <div class="rules-grid">
         <div class="rule-card">
-          <div class="rule-scene inside" aria-hidden="true">
-            <span class="rule-wall"></span>
-            <span class="rule-window"></span>
-            <span class="rule-boom">✹</span>
-          </div>
+          <div class="rule-scene" aria-hidden="true"><img src="assets/ui/guide1.png" alt=""></div>
           <h3>Попади в окно</h3>
           <p>Взрыв внутри комнаты — враги в радиусе получают урон.</p>
         </div>
         <div class="rule-card">
-          <div class="rule-scene outside" aria-hidden="true">
-            <span class="rule-wall"></span>
-            <span class="rule-boom small">✹</span>
-          </div>
+          <div class="rule-scene" aria-hidden="true"><img src="assets/ui/guide2.png" alt=""></div>
           <h3>Попади в стену</h3>
           <p>Взрыв снаружи — урона нет.</p>
         </div>
