@@ -21,9 +21,9 @@ LEVELS = [
         "allowedPonies": ["twilight", "rainbow"],
         "rooms": [{**TOP, "id": "l1r1"}, {**MID, "id": "l1r2"}],
         "enemies": [
-            {"id": "l1e1", "roomId": "l1r1", "x": 965, "y": 240, "hp": 1, "type": "enemy1"},
-            {"id": "l1e2", "roomId": "l1r1", "x": 965, "y": 252, "hp": 1, "type": "enemy2"},
-            {"id": "l1e3", "roomId": "l1r2", "x": 965, "y": 400, "hp": 1, "type": "enemy3"},
+            {"id": "l1e1", "roomId": "l1r1", "x": 875, "y": 184, "hp": 1, "type": "enemy1"},
+            {"id": "l1e2", "roomId": "l1r1", "x": 955, "y": 204, "hp": 1, "type": "enemy2"},
+            {"id": "l1e3", "roomId": "l1r2", "x": 925, "y": 350, "hp": 1, "type": "enemy3"},
         ],
     },
     {
@@ -35,11 +35,11 @@ LEVELS = [
         "allowedPonies": ["rainbow", "pinkie", "applejack"],
         "rooms": [{**TOP, "id": "l2r1"}, {**MID, "id": "l2r2"}, {**BOT, "id": "l2r3"}],
         "enemies": [
-            {"id": "l2e1", "roomId": "l2r1", "x": 965, "y": 236, "hp": 1, "type": "enemy1"},
-            {"id": "l2e2", "roomId": "l2r1", "x": 965, "y": 248, "hp": 1, "type": "enemy2"},
-            {"id": "l2e3", "roomId": "l2r1", "x": 965, "y": 256, "hp": 1, "type": "enemy3"},
-            {"id": "l2e4", "roomId": "l2r2", "x": 965, "y": 400, "hp": 1, "type": "enemy4"},
-            {"id": "l2e5", "roomId": "l2r3", "x": 965, "y": 570, "hp": 1, "type": "enemy2"},
+            {"id": "l2e1", "roomId": "l2r1", "x": 872, "y": 178, "hp": 1, "type": "enemy1"},
+            {"id": "l2e2", "roomId": "l2r1", "x": 958, "y": 178, "hp": 1, "type": "enemy2"},
+            {"id": "l2e3", "roomId": "l2r1", "x": 915, "y": 218, "hp": 1, "type": "enemy3"},
+            {"id": "l2e4", "roomId": "l2r2", "x": 870, "y": 332, "hp": 1, "type": "enemy4"},
+            {"id": "l2e5", "roomId": "l2r3", "x": 920, "y": 515, "hp": 1, "type": "enemy2"},
         ],
     },
     {
@@ -51,12 +51,12 @@ LEVELS = [
         "allowedPonies": ["twilight", "rainbow", "fluttershy", "pinkie"],
         "rooms": [{**TOP, "id": "l3r1"}, {**MID, "id": "l3r2"}, {**BOT, "id": "l3r3"}],
         "enemies": [
-            {"id": "l3e1", "roomId": "l3r1", "x": 965, "y": 240, "hp": 1, "type": "enemy1"},
-            {"id": "l3e2", "roomId": "l3r1", "x": 965, "y": 252, "hp": 1, "type": "enemy2"},
-            {"id": "l3e3", "roomId": "l3r2", "x": 965, "y": 398, "hp": 1, "type": "enemy3"},
-            {"id": "l3e4", "roomId": "l3r2", "x": 965, "y": 410, "hp": 1, "type": "enemy4"},
-            {"id": "l3e5", "roomId": "l3r3", "x": 965, "y": 568, "hp": 1, "type": "enemy2"},
-            {"id": "l3e6", "roomId": "l3r3", "x": 965, "y": 580, "hp": 1, "type": "enemy3"},
+            {"id": "l3e1", "roomId": "l3r1", "x": 872, "y": 184, "hp": 1, "type": "enemy1"},
+            {"id": "l3e2", "roomId": "l3r1", "x": 955, "y": 204, "hp": 1, "type": "enemy2"},
+            {"id": "l3e3", "roomId": "l3r2", "x": 870, "y": 332, "hp": 1, "type": "enemy3"},
+            {"id": "l3e4", "roomId": "l3r2", "x": 955, "y": 368, "hp": 1, "type": "enemy4"},
+            {"id": "l3e5", "roomId": "l3r3", "x": 875, "y": 492, "hp": 1, "type": "enemy2"},
+            {"id": "l3e6", "roomId": "l3r3", "x": 955, "y": 532, "hp": 1, "type": "enemy3"},
         ],
     },
 ]

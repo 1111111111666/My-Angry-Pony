@@ -451,7 +451,6 @@
       ctx.clearRect(0, 0, W.width, W.height);
       this.drawBackdrop(ctx);
       if (this.level) {
-        this.drawCastleBack(ctx);
         for (const room of this.level.rooms) this.drawRoom(ctx, room);
         for (const e of this.enemies) if (e.alive) this.drawEnemy(ctx, e);
         for (const f of this.lying) this.drawLyingFluttershy(ctx, f);
@@ -682,7 +681,7 @@
       ctx.beginPath(); ctx.ellipse(0, 38, 34, 10, 0, 0, TAU); ctx.fill();
       const img = this.images[e.type];
       if (img && img.complete && img.naturalWidth) {
-        const size = 100;
+        const size = 86;
         ctx.shadowColor = 'rgba(61, 32, 104, .3)';
         ctx.shadowBlur = 10;
         ctx.shadowOffsetY = 5;
