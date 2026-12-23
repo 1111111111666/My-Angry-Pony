@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,8 +17,6 @@ from .auth import (
     current_user,
     decode_token,
     hash_password,
-    make_token,
-    session_expiry,
     token_hash,
     verify_password,
 )
@@ -25,6 +24,11 @@ from .db import create_tables, get_db
 from .level_data import LEVELS, get_level
 from .models import AuthSession, Progress, User
 from .schemas import LoginIn, ProfileIn, RefreshIn, RegisterIn, ShotIn, StartGameIn
+
+DbSession = Annotated[Session, Depends(get_db)]
+CurrentUser = Annotated[User, Depends(current_user)]
+CurrentContext = Annotated[tuple[User, AuthSession], Depends(current_context)]
+LevelIdQuery = Annotated[int, Query(alias="levelId")]
 
 
 @asynccontextmanager
@@ -75,7 +79,7 @@ def health():
 
 
 @app.post("/api/auth/register", status_code=status.HTTP_201_CREATED)
-def register(data: RegisterIn, db: Session = Depends(get_db)):
+def register(data: RegisterIn, db: DbSession):
     user = User(
         email=data.email.strip().lower(),
         login=data.login.strip(),
@@ -93,7 +97,7 @@ def register(data: RegisterIn, db: Session = Depends(get_db)):
 
 
 @app.post("/api/auth/login")
-def login(data: LoginIn, db: Session = Depends(get_db)):
+def login(data: LoginIn, db: DbSession):
     user = db.query(User).filter(func.lower(User.email) == data.email.strip().lower()).first()
     if not user or not verify_password(data.password, user.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Неверный email или пароль")
@@ -103,10 +107,10 @@ def login(data: LoginIn, db: Session = Depends(get_db)):
 
 
 @app.post("/api/auth/refresh")
-def refresh(data: RefreshIn, db: Session = Depends(get_db)):
+def refresh(data: RefreshIn, db: DbSession):
     payload = decode_token(data.refreshToken, "refresh")
     row = db.get(AuthSession, int(payload["sid"]))
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if not row or row.revoked_at is not None or row.expires_at <= now or row.refresh_token_hash != token_hash(data.refreshToken):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Refresh-токен недействителен")
     user = db.get(User, row.user_id)
@@ -119,19 +123,19 @@ def refresh(data: RefreshIn, db: Session = Depends(get_db)):
 
 
 @app.post("/api/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
-def logout(context: tuple[User, AuthSession] = Depends(current_context), db: Session = Depends(get_db)):
+def logout(context: CurrentContext, db: DbSession):
     _, row = context
-    row.revoked_at = datetime.now(timezone.utc)
+    row.revoked_at = datetime.now(UTC)
     db.commit()
 
 
 @app.get("/api/profile")
-def get_profile(user: User = Depends(current_user)):
+def get_profile(user: CurrentUser):
     return public_user(user)
 
 
 @app.put("/api/profile")
-def update_profile(data: ProfileIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def update_profile(data: ProfileIn, user: CurrentUser, db: DbSession):
     if data.login is not None:
         user.login = data.login.strip()
     if data.email is not None:
@@ -164,7 +168,7 @@ def level(level_id: int):
 
 
 @app.get("/api/game/state")
-def get_game_state(level_id: int = Query(alias="levelId"), context=Depends(current_context), db: Session = Depends(get_db)):
+def get_game_state(level_id: LevelIdQuery, context: CurrentContext, db: DbSession):
     item = get_level(level_id)
     if not item:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Уровень не найден")
@@ -178,7 +182,7 @@ def get_game_state(level_id: int = Query(alias="levelId"), context=Depends(curre
 
 
 @app.post("/api/game/start")
-def start_game(data: StartGameIn, context=Depends(current_context), db: Session = Depends(get_db)):
+def start_game(data: StartGameIn, context: CurrentContext, db: DbSession):
     item = get_level(data.levelId)
     if not item:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Уровень не найден")
@@ -189,7 +193,7 @@ def start_game(data: StartGameIn, context=Depends(current_context), db: Session 
 
 
 @app.post("/api/shot")
-def shot(data: ShotIn, context=Depends(current_context), db: Session = Depends(get_db)):
+def shot(data: ShotIn, context: CurrentContext, db: DbSession):
     item = get_level(data.levelId)
     if not item:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Уровень не найден")
@@ -212,13 +216,13 @@ def shot(data: ShotIn, context=Depends(current_context), db: Session = Depends(g
 
 
 @app.get("/api/progress")
-def progress(user: User = Depends(current_user), db: Session = Depends(get_db)):
+def progress(user: CurrentUser, db: DbSession):
     rows = db.query(Progress).filter_by(user_id=user.id).order_by(Progress.level_id).all()
     return [{"levelId": row.level_id, "bestScore": row.best_score, "completed": row.completed} for row in rows]
 
 
 @app.get("/api/leaderboard")
-def leaderboard(db: Session = Depends(get_db)):
+def leaderboard(db: DbSession):
     rows = (
         db.query(User, func.sum(Progress.best_score).label("total"))
         .join(Progress, Progress.user_id == User.id)

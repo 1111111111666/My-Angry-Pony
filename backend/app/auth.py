@@ -1,6 +1,7 @@
 import hashlib
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+from typing import Annotated
 
 import bcrypt
 import jwt
@@ -14,6 +15,8 @@ from .models import AuthSession, User
 SECRET_KEY = os.getenv("SECRET_KEY", "change-me-in-production")
 ALGORITHM = "HS256"
 bearer = HTTPBearer(auto_error=False)
+CredentialsDep = Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]
+DbDep = Annotated[Session, Depends(get_db)]
 
 
 def hash_password(password: str) -> str:
@@ -29,7 +32,7 @@ def token_hash(token: str) -> str:
 
 
 def make_token(user_id: int, session_id: int, token_type: str, minutes: int) -> str:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     payload = {"sub": str(user_id), "sid": session_id, "typ": token_type, "iat": now, "exp": now + timedelta(minutes=minutes)}
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
@@ -45,7 +48,7 @@ def decode_token(token: str, expected_type: str) -> dict:
 
 
 def session_expiry() -> datetime:
-    return datetime.now(timezone.utc) + timedelta(days=7)
+    return datetime.now(UTC) + timedelta(days=7)
 
 
 def create_session(db: Session, user: User) -> tuple[str, str, AuthSession]:
@@ -59,8 +62,8 @@ def create_session(db: Session, user: User) -> tuple[str, str, AuthSession]:
 
 
 def current_context(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
-    db: Session = Depends(get_db),
+    credentials: CredentialsDep,
+    db: DbDep,
 ) -> tuple[User, AuthSession]:
     if not credentials:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Нужно войти")
@@ -72,5 +75,8 @@ def current_context(
     return user, row
 
 
-def current_user(context: tuple[User, AuthSession] = Depends(current_context)) -> User:
+ContextDep = Annotated[tuple[User, AuthSession], Depends(current_context)]
+
+
+def current_user(context: ContextDep) -> User:
     return context[0]

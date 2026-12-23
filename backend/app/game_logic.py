@@ -1,6 +1,6 @@
 import math
 
-from .level_data import PONIES, get_level
+from .level_data import PONIES
 
 WORLD = {"width": 1280, "height": 720, "groundY": 620}
 SLING = {"x": 190, "y": 580}
