@@ -39,3 +39,6 @@ jobs:
         env:
           DATABASE_URL: postgresql+psycopg2://test:test@localhost:5432/test_db
           SECRET_KEY: test-secret
+          
+      - name: Build Docker image
+        run: docker build --file backend/Dockerfile --tag my-angry-pony:ci .
