@@ -27,8 +27,14 @@ docker compose up --build -d
 
 - Игра: http://localhost:8000
 - Swagger UI: http://localhost:8000/docs
+- pgAdmin (тестовая БД): http://localhost:5050
 
 При первом запуске Docker скачает PostgreSQL и зависимости Python. Аккаунты, прогресс и рейтинг сохраняются в volume `postgres_data`.
+
+Backend использует отдельную базу `my_angry_pony_test`. Сервис `seed`
+идемпотентно создаёт тестовых пользователей, рекорды и эталонные сессии, а
+pgAdmin автоматически регистрирует подключение к этой базе. Учётные данные и
+команды описаны в [TEST_DATABASE.md](TEST_DATABASE.md).
 
 ## Управление контейнерами
 
