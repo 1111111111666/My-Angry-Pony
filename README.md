@@ -1,5 +1,6 @@
 # My Angry Pony
-![CI](https://github.com/kseny/my-angry-pony/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/1111111111666/My-Angry-Pony/actions/workflows/ci.yml/badge.svg)](https://github.com/1111111111666/My-Angry-Pony/actions/workflows/ci.yml)
+
 Браузерная 2D-аркада в стиле Angry Birds и My Little Pony: игрок стреляет пони из рогатки по врагам в комнатах замка. При попадании в окно взрыв срабатывает внутри комнаты. Есть три уровня, специальные способности Pinkie Pie и комбо с Fluttershy, аккаунты, сохранение прогресса и таблица лидеров.
 
 ## Технологии
