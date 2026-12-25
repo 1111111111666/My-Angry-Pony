@@ -55,13 +55,17 @@
     }
     if (!response.ok) {
       let detail = 'Ошибка запроса';
+      let errorData = null;
       try {
-        const data = await response.json();
-        detail = Array.isArray(data.detail)
-          ? data.detail.map(item => item.msg).join(', ')
-          : data.detail || detail;
+        errorData = await response.json();
+        detail = Array.isArray(errorData.detail)
+          ? errorData.detail.map(item => item.msg).join(', ')
+          : errorData.detail || detail;
       } catch (_) {}
-      throw new Error(detail);
+      const error = new Error(detail);
+      error.status = response.status;
+      error.data = errorData;
+      throw error;
     }
     return response.status === 204 ? null : response.json();
   }

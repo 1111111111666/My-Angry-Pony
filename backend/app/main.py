@@ -5,6 +5,7 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
@@ -202,7 +203,13 @@ def shot(data: ShotIn, context: CurrentContext, db: DbSession):
     try:
         result = game_logic.apply_shot(state, item, data.ponyId, data.angle, data.power)
     except ValueError as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content={
+                "detail": str(exc),
+                "gameState": auth_session.game_state,
+            },
+        )
     auth_session.game_state = state
     if result["won"]:
         progress = db.query(Progress).filter_by(user_id=user.id, level_id=item["id"]).first()

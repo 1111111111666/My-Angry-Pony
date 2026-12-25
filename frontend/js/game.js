@@ -16,6 +16,7 @@
       this.ctx = canvas.getContext('2d');
       this.onWin = options.onWin || (() => {});
       this.onLose = options.onLose || (() => {});
+      this.onConflict = options.onConflict || null;
       this.onShot = options.onShot || null;
       this.ui = {
         level: document.getElementById('hudLevel'),
@@ -304,6 +305,28 @@
     fireShot(shot) {
       const pony = PONIES[this.selectedId];
       if (!pony || this.shotsLeft <= 0) return;
+      const snapshot = {
+        shotsLeft: this.shotsLeft,
+        score: this.score,
+        selectedId: this.selectedId,
+        hintUsed: this.hintUsed,
+        pinkieShotsLeft: this.pinkieShotsLeft,
+        fluttershyShotsLeft: this.fluttershyShotsLeft,
+        lying: this.lying.map(item => ({ ...item })),
+        enemies: this.enemies.map(enemy => ({ ...enemy }))
+      };
+      const request = this.onShot
+        ? Promise.resolve(this.onShot({
+            levelId: this.level.id,
+            ponyId: pony.id,
+            angle: shot.angle,
+            power: shot.power
+          })).then(
+            response => ({ ok: true, response }),
+            error => ({ ok: false, error })
+          )
+        : Promise.resolve({ ok: true });
+      this.pendingShot = request;
       const points = B.makeTrajectory(pony, shot.angle, shot.power, SLING);
       const collision = pony.super
         ? { type: 'line', pointIndex: points.length - 1 }
@@ -313,7 +336,7 @@
       const duration = pony.super ? 1100 : clamp(1000 + clipped.length * 0.5, 1000, 1750);
       this.flight = {
         pony, angle: shot.angle, power: shot.power,
-        points: clipped, collision, elapsed: 0, duration, resolved: false
+        points: clipped, collision, elapsed: 0, duration, resolved: false, snapshot, request
       };
       this.shotsLeft--;
       this.hintUsed = true;
@@ -352,10 +375,18 @@
       this.texts.push({ x, y, text, color, size, age: 0, life: 1.15 });
     }
 
-    resolveFlight(flight) {
+    async resolveFlight(flight) {
       if (flight !== this.flight || flight.resolved) return;
       flight.resolved = true;
       this.flight = null;
+      const outcome = await flight.request;
+      if (!outcome.ok) {
+        if (outcome.error && outcome.error.status === 409) {
+          this.restoreSnapshot(flight.snapshot);
+          if (this.onConflict) await this.onConflict(outcome.error);
+        }
+        return;
+      }
       const pony = flight.pony;
       const collision = flight.collision;
       const levelMul = this.level.levelMul;
@@ -409,10 +440,6 @@
         this.updateHud();
       }
 
-      this.pendingShot = this.onShot
-        ? Promise.resolve(this.onShot({ levelId: this.level.id, ponyId: pony.id, angle: flight.angle, power: flight.power })).catch(() => null)
-        : Promise.resolve();
-
       const won = this.enemies.length > 0 && this.enemies.every(e => !e.alive);
       if (won) {
         const bonus = B.calcUnusedBonus(this.shotsLeft);
@@ -439,6 +466,25 @@
         this.renderPonyStrip();
         this.updateHint();
       }
+    }
+
+    restoreSnapshot(snapshot) {
+      this.clearTimers();
+      this.shotsLeft = snapshot.shotsLeft;
+      this.score = snapshot.score;
+      this.hintUsed = snapshot.hintUsed;
+      this.pinkieShotsLeft = snapshot.pinkieShotsLeft;
+      this.fluttershyShotsLeft = snapshot.fluttershyShotsLeft;
+      this.selectedId = snapshot.selectedId;
+      this.lying = snapshot.lying;
+      this.enemies = snapshot.enemies;
+      this.ended = false;
+      this.won = false;
+      this.flight = null;
+      this.refreshSelected();
+      this.updateHud();
+      this.renderPonyStrip();
+      this.updateHint();
     }
 
     result() {

@@ -24,12 +24,12 @@
   const isAuthed = () => API.isAuthed();
   const forgetActiveLevel = () => sessionStorage.removeItem(ACTIVE_LEVEL_KEY);
 
-  function toast(message) {
+  function toast(message, duration = 2200) {
     const el = $('toast');
     el.textContent = message;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    toastTimer = setTimeout(() => el.classList.remove('show'), duration);
   }
 
   /* ---------- экраны ---------- */
@@ -260,6 +260,35 @@
     }
   }
 
+  async function syncGameAfterConflict(error) {
+    const serverState = error && error.data && error.data.gameState;
+    if (!serverState || ![1, 2, 3].includes(serverState.levelId)) {
+      toast('Партия уже изменилась. Нажмите «Играть», чтобы начать заново.');
+      forgetActiveLevel();
+      showScreen('home');
+      return;
+    }
+    if (serverState.completed || serverState.shotsLeft <= 0) {
+      forgetActiveLevel();
+      showScreen('home');
+      toast('Эта партия уже завершена в другой вкладке');
+      return;
+    }
+    try {
+      const level = await API.getLevel(serverState.levelId);
+      await game.prepareLevel(level);
+      state.currentLevelId = level.id;
+      sessionStorage.setItem(ACTIVE_LEVEL_KEY, String(level.id));
+      showScreen('game');
+      game.start(level, serverState);
+      toast('Партия изменена в другой вкладке — загружено актуальное состояние', 8000);
+    } catch (_) {
+      forgetActiveLevel();
+      showScreen('home');
+      toast('Не удалось синхронизировать партию');
+    }
+  }
+
   function closeAllModals() {
     $$('.modal.open').forEach(m => m.classList.remove('open'));
   }
@@ -437,6 +466,7 @@
     game = new window.Game($('gameCanvas'), {
       onWin,
       onLose,
+      onConflict: syncGameAfterConflict,
       onShot: (shot) => API.shot(shot)
     });
     await API.restoreSession();
