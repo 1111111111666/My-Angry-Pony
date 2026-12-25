@@ -289,6 +289,29 @@
     }
   }
 
+  function showShotNetworkError() {
+    toast(
+      navigator.onLine
+        ? 'Сервер не ответил — выстрел не сохранён'
+        : 'Нет соединения — выстрел не сохранён',
+      6000
+    );
+  }
+
+  async function syncGameAfterOnline() {
+    if (!isAuthed() || state.screen !== 'game') return;
+    const levelId = state.currentLevelId;
+    if (![1, 2, 3].includes(levelId)) return;
+    try {
+      const { gameState } = await API.getGameState(levelId);
+      if (!gameState || gameState.completed || gameState.shotsLeft <= 0) return;
+      const level = await API.getLevel(levelId);
+      await game.prepareLevel(level);
+      game.start(level, gameState);
+      toast('Соединение восстановлено — партия синхронизирована', 5000);
+    } catch (_) {}
+  }
+
   function closeAllModals() {
     $$('.modal.open').forEach(m => m.classList.remove('open'));
   }
@@ -432,6 +455,7 @@
       closeAllModals();
       showScreen('home');
     });
+    window.addEventListener('online', syncGameAfterOnline);
 
     $('rulesModal').addEventListener('click', (e) => {
       if (e.target === $('rulesModal')) closeModal('rulesModal');
@@ -467,6 +491,7 @@
       onWin,
       onLose,
       onConflict: syncGameAfterConflict,
+      onNetworkError: showShotNetworkError,
       onShot: (shot) => API.shot(shot)
     });
     await API.restoreSession();

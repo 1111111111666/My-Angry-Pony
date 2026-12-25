@@ -17,6 +17,7 @@
       this.onWin = options.onWin || (() => {});
       this.onLose = options.onLose || (() => {});
       this.onConflict = options.onConflict || null;
+      this.onNetworkError = options.onNetworkError || null;
       this.onShot = options.onShot || null;
       this.ui = {
         level: document.getElementById('hudLevel'),
@@ -29,6 +30,7 @@
       this.images = {};
       this.active = false;
       this.pendingShot = Promise.resolve();
+      this.waitingForShot = false;
       this.paused = false;
       this.raf = null;
       this.lastTs = 0;
@@ -119,6 +121,7 @@
       this.refreshSelected();
       this.active = true;
       this.pendingShot = Promise.resolve();
+      this.waitingForShot = false;
       this.lastTs = 0;
       this.updateHud();
       this.renderPonyStrip();
@@ -169,7 +172,7 @@
       }
     }
     canShoot() {
-      return this.active && !this.paused && !this.ended && !this.flight && this.shotsLeft > 0 &&
+      return this.active && !this.paused && !this.ended && !this.flight && !this.waitingForShot && this.shotsLeft > 0 &&
         !!this.selectedId && this.ponyAvailable(this.selectedId);
     }
 
@@ -315,6 +318,7 @@
         lying: this.lying.map(item => ({ ...item })),
         enemies: this.enemies.map(enemy => ({ ...enemy }))
       };
+      this.waitingForShot = true;
       const request = this.onShot
         ? Promise.resolve(this.onShot({
             levelId: this.level.id,
@@ -322,8 +326,21 @@
             angle: shot.angle,
             power: shot.power
           })).then(
-            response => ({ ok: true, response }),
-            error => ({ ok: false, error })
+            response => {
+              this.waitingForShot = false;
+              return { ok: true, response };
+            },
+            error => {
+              this.waitingForShot = false;
+              if (this.flight && this.flight.snapshot === snapshot) this.flight = null;
+              this.restoreSnapshot(snapshot);
+              if (error && error.status === 409) {
+                if (this.onConflict) Promise.resolve(this.onConflict(error)).catch(() => {});
+              } else if (this.onNetworkError) {
+                Promise.resolve(this.onNetworkError(error)).catch(() => {});
+              }
+              return { ok: false, error };
+            }
           )
         : Promise.resolve({ ok: true });
       this.pendingShot = request;
@@ -338,15 +355,6 @@
         pony, angle: shot.angle, power: shot.power,
         points: clipped, collision, elapsed: 0, duration, resolved: false, snapshot, request
       };
-      this.shotsLeft--;
-      this.hintUsed = true;
-      if (pony.super) this.pinkieShotsLeft = Math.max(0, this.pinkieShotsLeft - 1);
-      if (pony.id === 'fluttershy' && Number.isFinite(this.fluttershyShotsLeft)) {
-        this.fluttershyShotsLeft = Math.max(0, this.fluttershyShotsLeft - 1);
-      }
-      this.updateHud();
-      this.renderPonyStrip();
-      this.updateHint();
     }
 
     /* ---------- игровой цикл ---------- */
@@ -380,13 +388,16 @@
       flight.resolved = true;
       this.flight = null;
       const outcome = await flight.request;
-      if (!outcome.ok) {
-        if (outcome.error && outcome.error.status === 409) {
-          this.restoreSnapshot(flight.snapshot);
-          if (this.onConflict) await this.onConflict(outcome.error);
-        }
-        return;
+      if (!outcome.ok) return;
+      this.shotsLeft--;
+      this.hintUsed = true;
+      if (flight.pony.super) this.pinkieShotsLeft = Math.max(0, this.pinkieShotsLeft - 1);
+      if (flight.pony.id === 'fluttershy' && Number.isFinite(this.fluttershyShotsLeft)) {
+        this.fluttershyShotsLeft = Math.max(0, this.fluttershyShotsLeft - 1);
       }
+      this.updateHud();
+      this.renderPonyStrip();
+      this.updateHint();
       const pony = flight.pony;
       const collision = flight.collision;
       const levelMul = this.level.levelMul;
