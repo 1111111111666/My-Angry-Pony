@@ -144,6 +144,10 @@
       return request('/game/start', { method: 'POST', body: { levelId } });
     },
 
+    async getGameState(levelId) {
+      return request(`/game/state?levelId=${Number(levelId)}`);
+    },
+
     async shot(data) {
       return request('/shot', { method: 'POST', body: data });
     },

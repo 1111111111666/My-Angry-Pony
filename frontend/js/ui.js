@@ -5,6 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ACTIVE_LEVEL_KEY = 'map_active_level_v1';
 
   const state = {
     screen: 'home',
@@ -21,6 +22,7 @@
 
   const user = () => API.currentUser();
   const isAuthed = () => API.isAuthed();
+  const forgetActiveLevel = () => sessionStorage.removeItem(ACTIVE_LEVEL_KEY);
 
   function toast(message) {
     const el = $('toast');
@@ -178,6 +180,7 @@
   }
 
   async function onLogout() {
+    forgetActiveLevel();
     await API.logout();
     updateAuthButton();
     toast('Вы вышли из аккаунта');
@@ -217,11 +220,43 @@
       closeAllModals();
       closePause();
       state.currentLevelId = level.id;
+      sessionStorage.setItem(ACTIVE_LEVEL_KEY, String(level.id));
       showScreen('game');
       $('pauseOverlay').hidden = true;
       game.start(level);
     } catch (err) {
       toast(err.message || 'Не удалось начать уровень');
+    }
+  }
+
+  async function restoreActiveGame() {
+    if (!isAuthed()) return false;
+    const levelId = Number(sessionStorage.getItem(ACTIVE_LEVEL_KEY));
+    if (![1, 2, 3].includes(levelId)) return false;
+
+    try {
+      const { gameState } = await API.getGameState(levelId);
+      if (!gameState || gameState.levelId !== levelId || gameState.completed || gameState.shotsLeft <= 0) {
+        forgetActiveLevel();
+        return false;
+      }
+      const level = await API.getLevel(levelId);
+      if (!level) {
+        forgetActiveLevel();
+        return false;
+      }
+      await game.prepareLevel(level);
+      closeAllModals();
+      closePause();
+      state.currentLevelId = level.id;
+      showScreen('game');
+      $('pauseOverlay').hidden = true;
+      game.start(level, gameState);
+      toast(`Партия продолжена: уровень ${level.id}`);
+      return true;
+    } catch (_) {
+      forgetActiveLevel();
+      return false;
     }
   }
 
@@ -250,6 +285,7 @@
 
   async function onWin(result) {
     await game.pendingShot;
+    forgetActiveLevel();
     $('levelDecor').src = 'assets/ui/win_rainbow.png';
     const levels = await API.getLevels();
     if (result.levelId === levels[levels.length - 1].id) {
@@ -271,6 +307,7 @@
   }
 
   function onLose(result) {
+    forgetActiveLevel();
     $('levelDecor').src = 'assets/ui/game_over_flatter.png';
     state.modalAction = 'retry';
     state.nextLevelId = null;
@@ -348,6 +385,7 @@
       if (state.currentLevelId) openGame(state.currentLevelId);
     });
     $('gameHomeBtn').addEventListener('click', () => {
+      forgetActiveLevel();
       closePause();
       closeAllModals();
       showScreen('home');
@@ -356,10 +394,12 @@
 
     $('levelPrimaryBtn').addEventListener('click', onLevelPrimary);
     $('levelHomeBtn').addEventListener('click', () => {
+      forgetActiveLevel();
       closeAllModals();
       showScreen('home');
     });
     $('finishHomeBtn').addEventListener('click', () => {
+      forgetActiveLevel();
       closeAllModals();
       showScreen('home');
     });
@@ -401,7 +441,8 @@
     });
     await API.restoreSession();
     updateAuthButton();
-    showScreen('home');
+    const restored = await restoreActiveGame();
+    if (!restored) showScreen('home');
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

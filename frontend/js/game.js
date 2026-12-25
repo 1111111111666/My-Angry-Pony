@@ -84,25 +84,36 @@
     }
 
     /* ---------- состояние ---------- */
-    start(level) {
+    start(level, restoredState = null) {
       this.clearTimers();
+      const saved = restoredState && restoredState.levelId === level.id ? restoredState : null;
+      const killed = new Set(saved && Array.isArray(saved.killedIds) ? saved.killedIds : []);
       this.level = level;
       this.allowed = level.allowedPonies.slice();
       this.maxShots = level.maxShots;
-      this.shotsLeft = level.maxShots;
-      this.pinkieShotsLeft = level.pinkieShots || 0;
-      this.fluttershyShotsLeft = Number.isFinite(level.fluttershyShots) ? level.fluttershyShots : Infinity;
-      this.score = 0;
+      this.shotsLeft = saved ? Number(saved.shotsLeft) : level.maxShots;
+      this.pinkieShotsLeft = saved ? Number(saved.pinkieShotsLeft || 0) : (level.pinkieShots || 0);
+      this.fluttershyShotsLeft = saved
+        ? (Number.isFinite(saved.fluttershyShotsLeft) ? saved.fluttershyShotsLeft : Infinity)
+        : (Number.isFinite(level.fluttershyShots) ? level.fluttershyShots : Infinity);
+      this.score = saved ? Number(saved.score || 0) : 0;
       this.ended = false;
       this.won = false;
       this.paused = false;
-      this.hintUsed = false;
+      this.hintUsed = saved ? this.shotsLeft < this.maxShots : false;
       this.aim = null;
       this.flight = null;
       this.fx = [];
       this.texts = [];
-      this.lying = [];
-      this.enemies = level.enemies.map(e => ({ ...e, hp: 1, maxHp: 1, alive: true }));
+      this.lying = saved && Array.isArray(saved.lying)
+        ? saved.lying.map(item => ({ x: Number(item.x), y: Number(item.y) }))
+        : [];
+      this.enemies = level.enemies.map(e => ({
+        ...e,
+        hp: 1,
+        maxHp: 1,
+        alive: !killed.has(e.id)
+      }));
       this.selectedId = null;
       this.refreshSelected();
       this.active = true;
