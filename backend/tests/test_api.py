@@ -21,6 +21,18 @@ def test_register_success(client):
         assert row.password_hash != PASSWORD
         assert row.password_hash.startswith("$2")
 
+    # Regression for BUG-01: length is checked only after trimming.
+    for index, invalid_login in enumerate((" a ", "ab", "   ")):
+        rejected = register(
+            client,
+            f"short.login.{index}@example.com",
+            invalid_login,
+        )
+        assert rejected.status_code == 422
+
+    with SessionLocal() as db:
+        assert db.query(User).count() == 1
+
 
 def test_register_duplicate(client):
     first = register(client, "duplicate@example.com", "duplicate_login")
