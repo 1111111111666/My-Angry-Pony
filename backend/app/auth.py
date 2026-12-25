@@ -12,7 +12,16 @@ from sqlalchemy.orm import Session
 from .db import get_db
 from .models import AuthSession, User
 
-SECRET_KEY = os.getenv("SECRET_KEY", "change-me-in-production")
+SECRET_KEY = os.getenv("SECRET_KEY", "").strip()
+_INSECURE_SECRETS = {
+    "change-me-in-production",
+    "change-this-secret-in-production",
+    "replace-with-at-least-32-random-characters",
+}
+if len(SECRET_KEY) < 32 or SECRET_KEY in _INSECURE_SECRETS:
+    raise RuntimeError(
+        "SECRET_KEY must be set to a unique random value of at least 32 characters"
+    )
 ALGORITHM = "HS256"
 bearer = HTTPBearer(auto_error=False)
 CredentialsDep = Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]

@@ -18,13 +18,21 @@
 
 1. Скачать проект через **Code → Download ZIP** или получить всю папку целиком.
 2. Распаковать архив и открыть терминал в папке с `docker-compose.yml`.
-3. Выполнить:
+3. Создать локальный `.env` из примера и заменить в нём `SECRET_KEY` на длинное случайное значение:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Файл `.env` добавлен в `.gitignore` и не должен попадать в Git.
+
+4. Выполнить:
 
 ```bash
 docker compose up --build -d
 ```
 
-4. Открыть:
+5. Открыть:
 
 - Игра: http://localhost:8000
 - Swagger UI: http://localhost:8000/docs
