@@ -11,7 +11,7 @@
     screen: 'home',
     pendingAction: null,
     currentLevelId: null,
-    selectedAvatar: 'assets/ponies/twilight.png',
+    selectedAvatar: 'assets/ponies/twilight.webp',
     modalAction: null,
     nextLevelId: null
   };
@@ -130,9 +130,9 @@
     $('profileEmail').value = u.email;
     $('profileLoginLabel').textContent = u.login;
     $('profileEmailLabel').textContent = u.email;
-    $('profileAvatar').src = u.avatarUrl || 'assets/ponies/twilight.png';
+    $('profileAvatar').src = u.avatarUrl || 'assets/ponies/twilight.webp';
     $('profileError').textContent = '';
-    state.selectedAvatar = u.avatarUrl || 'assets/ponies/twilight.png';
+    state.selectedAvatar = u.avatarUrl || 'assets/ponies/twilight.webp';
     renderAvatarPicker();
   }
 
@@ -194,7 +194,7 @@
     wrap.innerHTML = rows.length
       ? rows.map((r, i) => `<div class="lb-row ${r.isMe ? 'is-me' : ''}">
           <span class="lb-rank">${i + 1}</span>
-          <span class="lb-avatar"><img src="${esc(r.avatar || 'assets/ponies/twilight.png')}" alt=""></span>
+          <span class="lb-avatar"><img src="${esc(r.avatar || 'assets/ponies/twilight.webp')}" alt=""></span>
           <span class="lb-login">${esc(r.login)}${r.isMe ? ' · это ты' : ''}</span>
           <span class="lb-score">${Number(r.total).toLocaleString('ru-RU')}</span>
         </div>`).join('')
@@ -338,7 +338,7 @@
   async function onWin(result) {
     await game.pendingShot;
     forgetActiveLevel();
-    $('levelDecor').src = 'assets/ui/win_rainbow.png';
+    $('levelDecor').src = 'assets/ui/win_rainbow.webp';
     const levels = await API.getLevels();
     if (result.levelId === levels[levels.length - 1].id) {
       const total = await API.getProgressTotal();
@@ -360,7 +360,7 @@
 
   function onLose(result) {
     forgetActiveLevel();
-    $('levelDecor').src = 'assets/ui/game_over_flatter.png';
+    $('levelDecor').src = 'assets/ui/game_over_flatter.webp';
     state.modalAction = 'retry';
     state.nextLevelId = null;
     $('levelStars').classList.add('hidden');

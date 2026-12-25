@@ -81,9 +81,9 @@
 
     prepareLevel(level) {
       for (const id of level.allowedPonies) this.loadImage(id, PONIES[id].sprite);
-      for (const id of ENEMY_TYPES) this.loadImage(id, `assets/enemies/${id}.png`);
-      for (const id of ['bam1', 'bam2']) this.loadImage(id, `assets/effects/${id}.png`);
-      return this.loadImage(`level${level.id}`, `assets/levels/level${level.id}.png`);
+      for (const id of ENEMY_TYPES) this.loadImage(id, `assets/enemies/${id}.webp`);
+      for (const id of ['bam1', 'bam2']) this.loadImage(id, `assets/effects/${id}.webp`);
+      return this.loadImage(`level${level.id}`, `assets/levels/level${level.id}.webp`);
     }
 
     /* ---------- состояние ---------- */

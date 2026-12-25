@@ -5,6 +5,7 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func
@@ -54,15 +55,25 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(GZipMiddleware, minimum_size=500)
 
 
 @app.middleware("http")
-async def no_static_cache(request, call_next):
+async def cache_headers(request, call_next):
     response = await call_next(request)
-    if not request.url.path.startswith("/api/"):
-        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
-        response.headers["Pragma"] = "no-cache"
-        response.headers["Expires"] = "0"
+    path = request.url.path
+
+    if path.startswith("/api/") or path == "/openapi.json":
+        response.headers["Cache-Control"] = "no-store"
+    elif path == "/" or path.endswith(".html"):
+        # Revalidate HTML so a new asset version is discovered after deploy.
+        response.headers["Cache-Control"] = "no-cache"
+    elif path.startswith("/js/") or path.startswith("/css/"):
+        # JS/CSS URLs contain a version query string.
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif path.startswith("/assets/"):
+        response.headers["Cache-Control"] = "public, max-age=2592000"
+
     return response
 
 
@@ -85,7 +96,7 @@ def register(data: RegisterIn, db: DbSession):
         email=data.email.strip().lower(),
         login=data.login.strip(),
         password_hash=hash_password(data.password),
-        avatar_url="assets/ponies/twilight.png",
+        avatar_url="assets/ponies/twilight.webp",
     )
     db.add(user)
     try:

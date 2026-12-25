@@ -327,11 +327,11 @@ def tests() -> list[dict]:
                     "PUT",
                     "/api/profile",
                     auth="accessToken",
-                    body={"login": "{{updatedLogin}}", "email": "{{updatedEmail}}", "avatarUrl": "assets/ponies/rainbow.png"},
+                    body={"login": "{{updatedLogin}}", "email": "{{updatedEmail}}", "avatarUrl": "assets/ponies/rainbow.webp"},
                     tests=lines(
                         "pm.test('status is 200', () => pm.response.to.have.status(200));",
                         "const u = pm.response.json();",
-                        "pm.test('updated fields returned', () => { pm.expect(u.login).to.eql(pm.collectionVariables.get('updatedLogin')); pm.expect(u.email).to.eql(pm.collectionVariables.get('updatedEmail')); pm.expect(u.avatarUrl).to.eql('assets/ponies/rainbow.png'); });",
+                        "pm.test('updated fields returned', () => { pm.expect(u.login).to.eql(pm.collectionVariables.get('updatedLogin')); pm.expect(u.email).to.eql(pm.collectionVariables.get('updatedEmail')); pm.expect(u.avatarUrl).to.eql('assets/ponies/rainbow.webp'); });",
                     ),
                 ),
                 item(

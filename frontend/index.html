@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#7a4be0">
   <title>My Angry Pony</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261223-8">
+  <link rel="preload" href="assets/fonts/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/nunito-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=20261225-1">
 </head>
 <body>
   <div class="page-bg" aria-hidden="true"></div>
@@ -18,10 +18,10 @@
     <section id="homeScreen" class="screen home-screen active" data-screen="home">
       <div class="home-frame">
         <div class="hero-sky" aria-hidden="true">
-          <img class="hero-background" src="assets/ui/back.png" alt="" fetchpriority="high" decoding="async">
+          <img class="hero-background" src="assets/ui/back.webp" alt="" fetchpriority="high" decoding="async">
         </div>
 
-        <img class="home-logo" src="assets/ui/logo.png" alt="My Angry Pony" fetchpriority="high" decoding="async">
+        <img class="home-logo" src="assets/ui/logo.webp" alt="My Angry Pony" fetchpriority="high" decoding="async">
 
         <div class="home-actions">
           <button id="playBtn" class="btn btn-pink btn-big" type="button">Играть</button>
@@ -30,12 +30,12 @@
         </div>
 
         <div class="home-team" aria-hidden="true">
-          <img class="team-pony pony-twilight" src="assets/ponies/twilight.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
-          <img class="team-pony pony-rainbow" src="assets/ponies/rainbow.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
-          <img class="team-pony pony-applejack" src="assets/ponies/applejack.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
-          <img class="team-pony pony-rarity" src="assets/ponies/rarity.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
-          <img class="team-pony pony-fluttershy" src="assets/ponies/fluttershy.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
-          <img class="team-pony pony-pinkie" src="assets/ponies/pinkie.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
+          <img class="team-pony pony-twilight" src="assets/ponies/twilight.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
+          <img class="team-pony pony-rainbow" src="assets/ponies/rainbow.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
+          <img class="team-pony pony-applejack" src="assets/ponies/applejack.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
+          <img class="team-pony pony-rarity" src="assets/ponies/rarity.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
+          <img class="team-pony pony-fluttershy" src="assets/ponies/fluttershy.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
+          <img class="team-pony pony-pinkie" src="assets/ponies/pinkie.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
         </div>
 
         <button id="rulesBtn" class="help-btn" type="button" title="Правила" aria-label="Правила">?</button>
@@ -88,7 +88,7 @@
       <button class="back-btn" type="button" data-nav="home" aria-label="На главную">←</button>
       <div class="window-card profile-card">
         <div class="profile-top">
-          <div class="profile-avatar-ring"><img id="profileAvatar" src="assets/ponies/twilight.png" alt="Аватар"></div>
+          <div class="profile-avatar-ring"><img id="profileAvatar" src="assets/ponies/twilight.webp" alt="Аватар"></div>
           <div class="profile-titles">
             <h1>Профиль</h1>
             <p id="profileLoginLabel" class="profile-login">Player123</p>
@@ -156,7 +156,7 @@
 
           <div id="pauseOverlay" class="pause-overlay" hidden>
             <div class="pause-card">
-              <img class="modal-decor pause-decor" src="assets/ui/pause_apple.png" alt="">
+              <img class="modal-decor pause-decor" src="assets/ui/pause_apple.webp" alt="">
               <h2>Пауза</h2>
               <button id="resumeBtn" class="btn btn-pink" type="button">Продолжить</button>
               <button id="restartBtn" class="btn btn-purple" type="button">Заново</button>
@@ -171,17 +171,17 @@
   <!-- Правила -->
   <div id="rulesModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
     <div class="modal-card rules-card">
-      <img class="modal-decor guide-decor" src="assets/ui/guide_celesty1.png" alt="">
+      <img class="modal-decor guide-decor" src="assets/ui/guide_celesty1.webp" alt="">
       <button class="modal-close" type="button" data-close="rulesModal" aria-label="Закрыть">×</button>
       <h2 id="rulesTitle" class="modal-title">Правила</h2>
       <div class="rules-grid">
         <div class="rule-card">
-          <div class="rule-scene" aria-hidden="true"><img src="assets/ui/guide1.png" alt=""></div>
+          <div class="rule-scene" aria-hidden="true"><img src="assets/ui/guide1.webp" alt=""></div>
           <h3>Попади в окно</h3>
           <p>Взрыв внутри комнаты — враги в радиусе получают урон.</p>
         </div>
         <div class="rule-card">
-          <div class="rule-scene" aria-hidden="true"><img src="assets/ui/guide2.png" alt=""></div>
+          <div class="rule-scene" aria-hidden="true"><img src="assets/ui/guide2.webp" alt=""></div>
           <h3>Попади в стену</h3>
           <p>Взрыв снаружи — урона нет.</p>
         </div>
@@ -197,7 +197,7 @@
   <!-- Уровень пройден / попытка не удалась -->
   <div id="levelModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="levelTitle">
     <div class="modal-card level-card">
-      <img id="levelDecor" class="modal-decor win-decor" src="assets/ui/win_rainbow.png" alt="">
+      <img id="levelDecor" class="modal-decor win-decor" src="assets/ui/win_rainbow.webp" alt="">
       <div id="levelStars" class="stars" aria-hidden="true"></div>
       <div id="levelTitle" class="level-banner">Уровень пройден!</div>
       <div class="score-line"><span>Счёт:</span><strong id="levelScore">0</strong></div>
@@ -211,7 +211,7 @@
   <!-- Игра завершена -->
   <div id="finishModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="finishTitle">
     <div class="modal-card finish-card">
-      <img class="modal-decor game-win-decor" src="assets/ui/win_rainbow.png" alt="">
+      <img class="modal-decor game-win-decor" src="assets/ui/win_rainbow.webp" alt="">
       <div id="finishTitle" class="finish-banner">Игра завершена!</div>
       <p class="finish-label">Итоговый счёт:</p>
       <div id="finishScore" class="finish-score">0</div>
@@ -221,10 +221,10 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/config.js?v=20261223-8"></script>
+  <script src="js/config.js?v=20261225-1"></script>
   <script src="js/ballistics.js?v=20261223-8"></script>
-  <script src="js/api.js?v=20261224-2"></script>
-  <script src="js/game.js?v=20261224-4"></script>
-  <script src="js/ui.js?v=20261224-4"></script>
+  <script src="js/api.js?v=20261225-1"></script>
+  <script src="js/game.js?v=20261225-1"></script>
+  <script src="js/ui.js?v=20261225-1"></script>
 </body>
 </html>

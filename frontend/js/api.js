@@ -127,7 +127,7 @@
       return rows.map(row => ({
         login: row.login,
         total: row.total,
-        avatar: row.avatarUrl || 'assets/ponies/twilight.png',
+        avatar: row.avatarUrl || 'assets/ponies/twilight.webp',
         isMe: !!me && row.login === me
       }));
     },

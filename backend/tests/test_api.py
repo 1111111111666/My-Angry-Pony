@@ -12,7 +12,7 @@ def test_register_success(client):
     user = response.json()["user"]
     assert user["email"] == "player.upper@example.com"
     assert user["login"] == "player_upper"
-    assert user["avatarUrl"] == "assets/ponies/twilight.png"
+    assert user["avatarUrl"] == "assets/ponies/twilight.webp"
     assert "password" not in user
     assert "password_hash" not in user
 
